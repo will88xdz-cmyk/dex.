@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dex</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dex">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e8eef7">
+<style>
+:root{--bg:#e8eef7;--surface:#fff;--ink:#12182b;--mute:#5d6882;--blue:#2f7df4;--chip:#dfe8f6;
+--grass:#6cc16a;--fire:#f08a4b;--water:#5aa9e6;--psychic:#b57bd6;--electric:#f2cc3f;--dark:#6b6478;--normal:#b9b4a6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--surface:#1b2336;--ink:#eef2fb;--mute:#9aa6c2;--chip:#27314a}}
+:root[data-theme="dark"]{--bg:#0f1524;--surface:#1b2336;--ink:#eef2fb;--mute:#9aa6c2;--chip:#27314a}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{max-width:520px;margin:0 auto;padding:0 16px 110px}
+h1{font-size:22px;text-align:center;padding:18px 0 14px;font-weight:800}
+h2{font-size:26px;font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between}
+.link{color:var(--mute);font-weight:700;background:none;border:0;font:inherit;cursor:pointer}
+.banner{background:linear-gradient(135deg,#27305a,#1a1f3d);color:#fff;border-radius:26px;padding:20px;margin-bottom:12px}
+.banner h3{font-size:20px;margin-bottom:6px}.banner p{font-size:16px;line-height:1.35;opacity:.92}
+.banner .btns{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border:0;border-radius:99px;padding:13px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.btn.ghost{background:#eceff5;color:#555}.btn.pri{background:var(--blue);color:#fff}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;background:var(--surface);border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
+section{margin-top:26px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.card{flex:none;width:118px;aspect-ratio:5/7;border-radius:10px;padding:5px;position:relative;border:3px solid #c9c9cf;background:var(--c,var(--normal));color:#1b1b1b;font-size:11px;display:flex;flex-direction:column;cursor:pointer;text-align:left}
+.card .top{display:flex;justify-content:space-between;font-weight:800;font-size:11px}
+.card .art{flex:1;margin:4px 0;border-radius:4px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:30px;font-weight:800;color:rgba(0,0,0,.35)}
+.card .foot{font-size:9px;opacity:.75;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:12px}.grid .card{width:100%}
+.disc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.disc div{background:var(--surface);border-radius:20px;padding:18px 14px;font-weight:800;min-height:110px;display:flex;align-items:flex-end}
+.sub{color:var(--mute);font-size:15px;margin-top:4px;line-height:1.35}
+.stats{display:flex;gap:10px;margin-top:12px}.stats div{flex:1;background:var(--surface);border-radius:18px;padding:12px;font-size:13px;color:var(--mute)}.stats b{display:block;font-size:22px;color:var(--ink)}
+input,select{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--chip);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;margin-top:10px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(488px,calc(100% - 32px));background:var(--surface);border-radius:99px;display:flex;justify-content:space-around;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+nav button{border:0;background:none;width:52px;height:46px;border-radius:99px;font-size:22px;cursor:pointer;color:var(--ink)}
+nav button.on{background:#cfe3fb}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:5}.sheet.open{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+.res{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:10px 12px;margin-top:10px}.res div{flex:1}.res small{display:block;color:var(--mute)}.dot{width:14px;height:14px;border-radius:50%;flex:none}.btn:disabled{opacity:.6}
+.card.im{padding:0;border:0;background:none}.card img{width:100%;height:100%;object-fit:contain;border-radius:8px}.lbl{display:block;text-align:center;font-size:12px;font-weight:800;margin-top:6px;color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<script>
+const TYPES={Grama:'var(--grass)',Fogo:'var(--fire)',Água:'var(--water)',Psíquico:'var(--psychic)',Elétrico:'var(--electric)',Sombrio:'var(--dark)',Normal:'var(--normal)',Gelo:'#8fd6d9',Lutador:'#d0654f',Venenoso:'#a56bc0',Terra:'#c9a367',Voador:'#8fa8e8',Inseto:'#a9c94a',Pedra:'#b4a36b',Fantasma:'#7d6aa8',Dragão:'#6a7fd6',Metal:'#9aa4b2',Fada:'#ee9ac7'};
+const TC={g:'Grama',f:'Fogo',w:'Água',e:'Elétrico',p:'Psíquico',n:'Normal',i:'Gelo',l:'Lutador',v:'Venenoso',t:'Terra',o:'Voador',b:'Inseto',r:'Pedra',h:'Fantasma',d:'Dragão'};
+const TT={Grass:"Grama",Fire:"Fogo",Water:"Água",Lightning:"Elétrico",Psychic:"Psíquico",Fighting:"Lutador",Darkness:"Sombrio",Metal:"Metal",Fairy:"Fada",Dragon:"Dragão",Colorless:"Normal"};
+const SEED=[{n:'Espeon',hp:110,t:'Psíquico',no:'069/128'},{n:'Vulpix',hp:70,t:'Fogo',no:'009/128'},{n:'Ninetales',hp:110,t:'Fogo',no:'010/128'}];
+let cards=[],tab=0,q='',promo=true,sq='',sres=[],sbusy=false,smsg='';
+try{const s=localStorage.getItem('dex-cards');cards=s?JSON.parse(s):SEED;if(localStorage.getItem('dex-promo')==='0')promo=false}catch(e){cards=SEED}
+const save=()=>{try{localStorage.setItem('dex-cards',JSON.stringify(cards))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cardHTML=(c,i,r)=>`<button class="card${c.img?' im':''}" style="--c:${TYPES[c.t]||TYPES.Normal}" onclick="${r?'addRes':'edit'}(${i})" aria-label="${esc(c.n)}">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.n)}" loading="lazy">`:`<div class="top"><span>${esc(c.n)}</span><span>HP ${esc(c.hp||'-')}</span></div><div class="art">${esc(c.n.slice(0,1).toUpperCase())}</div><div class="foot"><span>${esc(c.t)}</span><span>${esc(c.no||'')}</span></div>`}</button>`;
+function home(){return `
+<h1>Painel de controle</h1>
+${promo?`<div class="banner"><h3>Bem-vindo ao Dex</h3><p>Sua coleção pessoal de cartas, organizada em um só lugar.</p><div class="btns"><button class="btn ghost" onclick="hidePromo()">Dispensar</button><button class="btn pri" onclick="openSheet()">Adicionar carta</button></div></div>`:''}
+<div class="chips"><button class="chip" onclick="soon('Escanear')">📷 Escanear</button><button class="chip" onclick="soon('Trocar')">⇄ Trocar</button><button class="chip" onclick="soon('Amigos')">👥 Amigos</button><button class="chip" onclick="soon('Histórico')">🕒 Histórico</button></div>
+<section><div class="row"><h2>Coleção</h2><button class="link" onclick="go(1)">Ver todos ›</button></div>
+<div class="stats"><div><b>${cards.length}</b>cartas</div><div><b>${cards.reduce((a,c)=>a+(+c.hp||0),0)}</b>HP total</div><div><b>${new Set(cards.map(c=>c.t)).size}</b>tipos</div></div>
+<div class="hscroll">${cards.length?cards.map(cardHTML).join(''):'<p class="empty">Nenhuma carta ainda.</p>'}</div></section>
+<section><div class="row"><h2>Descubra</h2><button class="link" onclick="soon('Descubra')">Ver todos ›</button></div><p class="sub">Links e notas sobre o hobby, do seu jeito.</p>
+<div class="disc"><div>Dicas de coleção</div><div>Guia de preços</div></div></section>`}
+function coll(){const f=cards.map((c,i)=>[c,i]).filter(([c])=>c.n.toLowerCase().includes(q.toLowerCase()));
+return `<h1>Coleção</h1><div class="row"><input id="q" placeholder="Buscar carta" value="${esc(q)}" oninput="q=this.value;render('q')"><button class="chip" style="margin:10px 0 0 10px" onclick="openSheet()">＋</button></div>
+<div class="grid">${f.map(([c,i])=>cardHTML(c,i)).join('')}</div>${f.length?'':'<p class="empty">Nada encontrado. Toque em ＋ para adicionar uma carta.</p>'}`}
+function other(){return `<h1>${['','','Sets','Pastas','Busca'][tab]}</h1><p class="empty">Esta aba ainda está vazia.</p>`}
+let timer,ctrl;
+function search(){return `<h1>Busca</h1><input id="sq" placeholder="Nome da carta (ex.: Espeon)" value="${esc(sq)}" oninput="onQ(this.value)" autocomplete="off" autocorrect="off">
+${sbusy?'<p class="empty">Buscando…</p>':''}${smsg?`<p class="empty">${esc(smsg)}</p>`:''}${!sq.trim()&&!sres.length?'<p class="empty">Digite ao menos 2 letras.</p>':''}
+<div class="grid">${sres.map((c,i)=>`<div>${cardHTML(c,i,true)}<span class="lbl">${cards.some(x=>x.id===c.id)?'✓ Na coleção':'＋ Adicionar'}</span></div>`).join('')}</div>`}
+function onQ(v){sq=v;clearTimeout(timer);if(ctrl)ctrl.abort();smsg='';if(v.trim().length<2){sres=[];sbusy=false;render('sq');return}sbusy=true;timer=setTimeout(fetchCards,450);render('sq')}
+async function fetchCards(){const term=sq.trim();ctrl=new AbortController();
+try{const r=await fetch('https://api.pokemontcg.io/v2/cards?pageSize=30&select=id,name,hp,types,number,set,images&q='+encodeURIComponent('name:"'+term+'*"'),{signal:ctrl.signal});
+if(!r.ok)throw 0;const j=await r.json();
+sres=(j.data||[]).map(c=>({id:c.id,n:c.name,hp:c.hp||'',t:TT[(c.types||[])[0]]||'Normal',no:c.number+'/'+((c.set&&c.set.printedTotal)||'?'),img:c.images&&c.images.small,set:(c.set&&c.set.name)||''}));
+if(!sres.length)smsg='Nada encontrado.'}catch(e){if(e&&e.name==='AbortError')return;smsg='Sem conexão com a busca. Tente de novo.'}
+sbusy=false;render('sq')}
+function addRes(i){const c=sres[i];if(!c||cards.some(x=>x.id===c.id))return;cards.unshift(c);save();render('sq')}
+function render(id){$('#app').innerHTML=[home,coll,other,other,search][tab]();
+$('#nav').innerHTML=['🃏','🖼️','📚','📁','🔍'].map((e,i)=>`<button class="${i===tab?'on':''}" onclick="go(${i})" aria-label="Aba ${i+1}">${e}</button>`).join('');
+if(id){const el=document.getElementById(id);if(el){el.focus();const n=el.value.length;el.setSelectionRange(n,n)}}}
+function go(i){tab=i;render();window.scrollTo(0,0)}
+function hidePromo(){promo=false;try{localStorage.setItem('dex-promo','0')}catch(e){}render()}
+function soon(n){alert(n+': em breve')}
+function openSheet(i){const c=i==null?{n:'',hp:'',t:'Normal',no:''}:cards[i];
+$('#sheetBody').innerHTML=`<h2 style="font-size:20px">${i==null?'Nova carta':'Editar carta'}</h2>
+<input id="fn" placeholder="Nome" value="${esc(c.n)}"><input id="fh" type="number" inputmode="numeric" placeholder="HP" value="${esc(c.hp)}">
+<select id="ft">${Object.keys(TYPES).map(t=>`<option ${t===c.t?'selected':''}>${t}</option>`).join('')}</select>
+<input id="fo" placeholder="Número (ex.: 069/128)" value="${esc(c.no||'')}">
+<div class="btns row" style="gap:10px;margin-top:16px"><button class="btn ghost" onclick="closeSheet()">Cancelar</button>${i==null?'':`<button class="btn ghost" onclick="del(${i})">Excluir</button>`}<button class="btn pri" onclick="saveCard(${i==null?-1:i})">Salvar</button></div>`;
+$('#sheet').classList.add('open')}
+const edit=i=>openSheet(i);
+function closeSheet(){$('#sheet').classList.remove('open')}
+function saveCard(i){const n=$('#fn').value.trim();if(!n){$('#fn').focus();return}
+const c={...(i>=0?cards[i]:{}),n,hp:$('#fh').value,t:$('#ft').value,no:$('#fo').value.trim()};
+if(i<0)cards.unshift(c);else cards[i]=c;save();closeSheet();render()}
+function del(i){cards.splice(i,1);save();closeSheet();render()}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
